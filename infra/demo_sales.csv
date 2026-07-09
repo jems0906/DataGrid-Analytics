@@ -1,0 +1,9 @@
+region,product,segment,month,revenue,units
+East,Alpha,SMB,2026-01,12000,80
+East,Beta,Enterprise,2026-01,22000,95
+West,Alpha,SMB,2026-01,15000,88
+West,Beta,Enterprise,2026-01,24000,102
+East,Alpha,SMB,2026-02,13250,83
+East,Beta,Enterprise,2026-02,23500,97
+West,Alpha,SMB,2026-02,15800,90
+West,Beta,Enterprise,2026-02,24900,106

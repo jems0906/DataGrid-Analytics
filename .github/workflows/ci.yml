@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build backend and frontend images
+        run: docker compose build backend frontend
+
+      - name: Start stack
+        run: docker compose up -d
+
+      - name: Wait for backend health
+        run: |
+          for i in {1..40}; do
+            if curl -fsS http://localhost:8001/health >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Backend did not become healthy in time"
+          docker compose logs backend
+          exit 1
+
+      - name: Validate frontend and API
+        run: |
+          curl -fsS http://localhost:5173 >/dev/null
+          python - <<'PY'
+          import json
+          import urllib.request
+
+          body = json.loads(urllib.request.urlopen("http://localhost:8001/health", timeout=10).read().decode())
+          assert body.get("status") == "ok", body
+          print("health_check=ok")
+          PY
+
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v
